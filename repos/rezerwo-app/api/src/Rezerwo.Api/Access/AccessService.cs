@@ -12,13 +12,10 @@ public sealed class AccessService(Db db)
         int? officeId = null
     )
     {
-        if (role == "admin")
-            return true;
-
         await using var connection = db.Open();
         return await connection.ExecuteScalarAsync<long>(
                 "SELECT COUNT(*) FROM bookings b JOIN rooms r ON r.id=b.room_id "
-                    + "WHERE b.id=@bookingId AND (b.organizer_id=@userId "
+                    + "WHERE b.id=@bookingId AND (@role='admin' OR b.organizer_id=@userId "
                     + "OR (@role='office_manager' AND r.office_id=@officeId))",
                 new { bookingId, userId, role, officeId }
             ) > 0;
