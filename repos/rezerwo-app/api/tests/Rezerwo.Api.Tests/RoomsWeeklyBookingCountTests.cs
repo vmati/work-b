@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Dapper;
@@ -159,6 +160,47 @@ public sealed class RoomsWeeklyBookingCountTests
 
         Assert.That(await client.GetStringAsync("/offices"), Does.Not.Contain(Field));
         Assert.That(await client.GetStringAsync("/bookings?mine=true"), Does.Not.Contain(Field));
+    }
+
+    // Warsaw day 2026-12-08 (CET): 2026-12-07T23:00Z .. 2026-12-08T23:00Z.
+    [Test]
+    public async Task Availability_returns_only_bookings_overlapping_the_local_day_in_start_order()
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+        await ReplaceBookings(
+            app,
+            Booking(1, "2026-12-08T13:00:00Z", "2026-12-08T14:00:00Z"),
+            Booking(1, "2026-12-07T09:00:00Z", "2026-12-07T10:00:00Z"),
+            Booking(1, "2026-12-07T22:00:00Z", "2026-12-07T23:00:00Z"),
+            Booking(1, "2026-12-08T08:00:00Z", "2026-12-08T09:00:00Z")
+        );
+
+        var slots = await client.GetFromJsonAsync<JsonElement[]>(
+            "/rooms/1/availability?date=2026-12-08"
+        );
+
+        var starts = slots!
+            .Select(s =>
+                DateTimeOffset
+                    .Parse(
+                        s.GetProperty("startsAtUtc").GetString()!,
+                        CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal
+                    )
+                    .UtcDateTime
+            )
+            .ToArray();
+        Assert.That(
+            starts,
+            Is.EqualTo(
+                new[]
+                {
+                    DateTime.Parse("2026-12-08T08:00:00Z").ToUniversalTime(),
+                    DateTime.Parse("2026-12-08T13:00:00Z").ToUniversalTime(),
+                }
+            )
+        );
     }
 
     [TestCase("2026-03-23T04:59:59.9999999Z", 0)]
