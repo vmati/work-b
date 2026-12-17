@@ -11,7 +11,7 @@ Pracujesz samodzielnie. Masz 240 minut. **Jedna gałąź `w3`, jeden szkic PR-a 
 
 **Windows:** otwórz PowerShell w krótkiej ścieżce, np. `C:\dev`. Zainstaluj Git for Windows z Git Bash. Nie potrzebujesz WSL. **macOS/Linux:** użyj Bash.
 
-Potrzebujesz GitHub CLI (`gh`), `jq`, Node.js 24 z npm, .NET SDK 10 i Claude Code z [Dynamic workflows](https://code.claude.com/docs/en/workflows). Na planie Pro włącz tę opcję w `/config`.
+Przed warsztatem zainstaluj GitHub CLI (`gh`), `jq`, Node.js 24 z npm, .NET SDK 10 i Claude Code z [Dynamic workflows](https://code.claude.com/docs/en/workflows). Na planie Pro włącz tę opcję w `/config`.
 
 [Utwórz fork work-b](https://github.com/matwiatrzyk/work-b/fork). Nie używaj forka z W2. Jeśli wybierzesz inną nazwę forka, zmień `work-b.git` tylko w `git clone`:
 
