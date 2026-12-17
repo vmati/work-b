@@ -78,6 +78,17 @@ public sealed class BookingRulesTests
     }
 
     [Test]
+    public async Task Create_trims_only_the_outer_whitespace_from_the_title()
+    {
+        using var app = new ApiFactory();
+        using var client = app.CreateClient();
+        var response = await Create(client, Day.AddHours(10), Day.AddHours(11), title: "  Spotkanie  zespołu  ");
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+        var booking = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.That(booking.GetProperty("title").GetString(), Is.EqualTo("Spotkanie  zespołu"));
+    }
+
+    [Test]
     public async Task OverlappingBooking_IsRejected()
     {
         using var app = new ApiFactory();
@@ -96,7 +107,8 @@ public sealed class BookingRulesTests
         HttpClient client,
         DateTimeOffset startsAt,
         DateTimeOffset endsAt,
-        int attendees = 1
+        int attendees = 1,
+        string title = "Spotkanie testowe"
     )
     {
         client.DefaultRequestHeaders.Remove("X-User-Id");
@@ -104,7 +116,7 @@ public sealed class BookingRulesTests
         return await client.PostAsJsonAsync("/bookings", new
         {
             roomId = 1,
-            title = "Spotkanie testowe",
+            title,
             attendeesCount = attendees,
             startsAtUtc = startsAt,
             endsAtUtc = endsAt,

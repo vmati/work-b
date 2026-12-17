@@ -69,7 +69,7 @@ public sealed class BookingService(Db db, PricingService pricing, TimeProvider t
                     "SELECT cost_center_id FROM users WHERE id=@id",
                     new { id = userId }
                 ),
-                title = r.title,
+                title = r.title.Trim(),
                 attendees = r.attendeesCount,
                 start = r.startsAtUtc.UtcDateTime,
                 end = r.endsAtUtc.UtcDateTime,
