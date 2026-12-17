@@ -3,6 +3,15 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import BookingPage from "../components/BookingPage";
 describe("booking page", () => { it("shows rooms and the office filter", () => { render(<BookingPage />); expect(screen.getByRole("heading", { name: "Rezerwacja sali" })).toBeInTheDocument(); expect(screen.getByText("Wisła")).toBeInTheDocument(); expect(screen.getByLabelText("Biuro")).toBeInTheDocument(); }); });
+it("shows missing equipment on Pilica and keeps the equipment list on Wisła", () => {
+  render(<BookingPage />);
+
+  const pilica = screen.getByRole("heading", { name: "Pilica" }).closest("article");
+  const wisla = screen.getByRole("heading", { name: "Wisła" }).closest("article");
+
+  expect(pilica).toHaveTextContent("Wyposażenie: brak");
+  expect(wisla).toHaveTextContent("Wyposażenie: projektor, wideokonferencja, tablica");
+});
 describe("booking interactions", () => {
   it("filters by office, then shows the selected room form", async () => {
     render(<BookingPage />);

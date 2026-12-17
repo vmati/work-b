@@ -118,7 +118,7 @@ export default function BookingPage() {
               <div className="room-body">
                 <h3>{room.name}</h3>
                 <div className="room-meta"><OfficeBadge office={room.office} /><span>do {room.capacity} osób</span><span>·</span><span>{formatRate(room.hourlyRateMinor)}</span></div>
-                <div className="tags">{"Wyposażenie: " + room.equipment?.join(", ")}</div>
+                <div className="tags">Wyposażenie: {room.equipment?.length ? room.equipment.join(", ") : "brak"}</div>
               </div>
               <Button variant={selected?.id === room.id ? "primary" : "secondary"} onClick={() => void chooseRoom(room)} aria-label={`Wybierz ${room.name}`}>{selected?.id === room.id ? "Wybrana" : "Wybierz"}</Button>
             </article>)}
